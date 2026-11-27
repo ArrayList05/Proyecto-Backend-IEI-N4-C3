@@ -136,6 +136,12 @@ MAILERS = {
 AUTH_USER_MODEL = 'incidencias.User'
 
 REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
     'DATETIME_FORMAT': '%Y-%m-%d %H:%M:%S',
     
     # Formatos de entrada global aceptados por campos DateTimeFields
@@ -150,3 +156,9 @@ REST_FRAMEWORK = {
 
 LOGIN_REDIRECT_URL = '/' # Redirige a la página de inicio después de iniciar sesión
 LOGOUT_REDIRECT_URL = '/login/' # Redirige a la página de inicio de sesión después de cerrar sesión
+LOGIN_URL = '/login/'
+
+# Configuración de sesiones
+SESSION_COOKIE_AGE = 3600
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'

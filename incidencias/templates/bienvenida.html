@@ -112,6 +112,14 @@
 <body>
 
     <div class="container">
+        {% if mensaje_bienvenida %}
+            <p style="padding: 10px; border-radius: 6px; background: #d4edda; color: #155724; margin-bottom: 20px;">{{ mensaje_bienvenida }}</p>
+        {% endif %}
+        {% if messages %}
+            {% for message in messages %}
+                <p style="padding: 10px; border-radius: 6px; background: #d4edda; color: #155724; margin-bottom: 20px;">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
         <div class="header">
             <span class="badge">● Sistema Activo</span>
             <h1>Módulo de Gestión Veterinaria</h1>
@@ -119,16 +127,34 @@
         </div>
 
         <div class="grid-menu">
-            <a href="#" class="card">
-                <div class="card-icon">🐾</div>
-                <div class="card-title">Pacientes</div>
-                <div class="card-desc">Consulta la lista de mascotas registradas y sus fichas.</div>
+            <a href="{% url 'veterinario_list' %}" class="card">
+                <div class="card-icon">👩‍⚕️</div>
+                <div class="card-title">Veterinarios</div>
+                <div class="card-desc">Administra los profesionales habilitados del sistema.</div>
             </a>
 
-            <a href="#" class="card">
+            <a href="{% url 'gestion_modulo' 'pacientes' %}" class="card">
+                <div class="card-icon">🐾</div>
+                <div class="card-title">Pacientes</div>
+                <div class="card-desc">Administra dueños y mascotas registradas en la clínica.</div>
+            </a>
+
+            <a href="{% url 'gestion_modulo' 'atenciones' %}" class="card">
                 <div class="card-icon">📋</div>
                 <div class="card-title">Atenciones e Incidencias</div>
-                <div class="card-desc">Registra y gestiona las atenciones médicas realizadas.</div>
+                <div class="card-desc">Gestiona consultas, diagnósticos e historiales clínicos.</div>
+            </a>
+
+            <a href="{% url 'gestion_modulo' 'tratamientos' %}" class="card">
+                <div class="card-icon">💉</div>
+                <div class="card-title">Tratamientos y prevención</div>
+                <div class="card-desc">Administra tratamientos, vacunas, recetas y exámenes.</div>
+            </a>
+
+            <a href="{% url 'gestion_modulo' 'operaciones' %}" class="card">
+                <div class="card-icon">🗓️</div>
+                <div class="card-title">Operaciones</div>
+                <div class="card-desc">Organiza citas, pagos y procedimientos veterinarios.</div>
             </a>
 
             <a href="#" class="card">
@@ -137,9 +163,16 @@
                 <div class="card-desc">Visualiza estadísticas globales del sistema de salud animal.</div>
             </a>
             
-            <a href="{% url 'login' %}">
-                <button style="padding: 10px 20px; background-color: #34db8d; color: white; border: none; border-radius: 5px; cursor: pointer;">Iniciar Sesión</button>
-            </a>
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" style="padding: 10px 20px; background-color: #e74c3c; color: white; border: none; border-radius: 5px; cursor: pointer;">Cerrar Sesión</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">
+                    <button type="button" style="padding: 10px 20px; background-color: #34db8d; color: white; border: none; border-radius: 5px; cursor: pointer;">Iniciar Sesión</button>
+                </a>
+            {% endif %}
         </div>
 
         <div class="footer">

@@ -21,8 +21,10 @@ from django.contrib.auth import views as auth_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/', include('incidencias.urls')),
+    path('', include('incidencias.urls')),
     path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
-    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path('logout/', views.logout_view, name='logout'),
+    path('registro/', views.registro, name='registro'),
+    path('protegida/', views.vista_protegida, name='vista_protegida'),
     path('', views.bienvenida, name='bienvenida'),
 ]

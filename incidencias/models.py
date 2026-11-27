@@ -12,6 +12,10 @@ class User(AbstractUser):
     telefono = models.CharField(max_length=15, null=True, blank=True)
     rol = models.CharField(max_length=20, choices=ROLES, default='veterinario')
     rut = models.CharField(max_length=10, null=True, blank=True)
+    biografia = models.TextField(blank=True)
+    fecha_nacimiento = models.DateField(null=True, blank=True)
+
+    REQUIRED_FIELDS = ["first_name", "last_name", "telefono", "fecha_nacimiento", "email"]
 
     def __str__(self):
         return f"{self.username} - {self.get_rol_display()}"
@@ -22,6 +26,7 @@ class Veterinario(models.Model):
     apellido = models.CharField(max_length=80,null=False)
     telefono = models.CharField(max_length=15,null=False)
     especialidad = models.CharField(max_length=100,null=False)
+    habilitado = models.BooleanField(default=True)
 
     def __str__(self):
         return self.nombre + " " + self.apellido

@@ -22,5 +22,16 @@ router.register(r'hospitalizaciones', views.HospitalizacionViewSet)
 router.register(r'urgencias', views.UrgenciaViewSet)
 
 urlpatterns = [
-    path('', include(router.urls)),
+    path('gestion/<slug:grupo>/', views.CrudModuleView.as_view(), name='gestion_modulo'),
+    path('gestion/<slug:grupo>/<slug:modelo>/', views.CrudListView.as_view(), name='crud_lista'),
+    path('gestion/<slug:grupo>/<slug:modelo>/crear/', views.CrudCreateView.as_view(), name='crud_crear'),
+    path('gestion/<slug:grupo>/<slug:modelo>/<int:pk>/editar/', views.CrudUpdateView.as_view(), name='crud_editar'),
+    path('gestion/<slug:grupo>/<slug:modelo>/<int:pk>/eliminar/', views.CrudDeleteView.as_view(), name='crud_eliminar'),
+    path('veterinarios/', views.VeterinarioListView.as_view(), name='veterinario_list'),
+    path('veterinarios/crear/', views.VeterinarioCreateView.as_view(), name='veterinario_create'),
+    path('veterinarios/<int:pk>/editar/', views.VeterinarioUpdateView.as_view(), name='veterinario_update'),
+    path('veterinarios/<int:pk>/estado/', views.VeterinarioEstadoView.as_view(), name='veterinario_estado'),
+    path('veterinarios/<int:pk>/', views.VeterinarioDetailView.as_view(), name='veterinario_detail'),
+    path('veterinarios/<int:pk>/eliminar/', views.VeterinarioDeleteView.as_view(), name='veterinario_delete'),
+    path('api/', include(router.urls)),
 ]

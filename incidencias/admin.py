@@ -1,9 +1,40 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
+from django.utils.translation import gettext_lazy as _
 from .models import User, Veterinario, Duenyo, Mascota, Incidencia, Historial, Tratamiento, Vacuna, Cita, Pago, Receta, Examen, Diagnostico, HistoriaClinica, Consulta, Cirugia, Hospitalizacion, Urgencia
 
 # Register your models here.
-admin.site.register(User, UserAdmin)
+class MiUsuarioAdmin(UserAdmin):
+    fieldsets = (
+        (None, {"fields": ("username", "password")}),
+        (_("Informacion personal"), {
+            "fields": (
+                "first_name", "last_name", "email", "telefono", "rut",
+                "fecha_nacimiento", "rol", "biografia",
+            ),
+        }),
+        (_("Permisos"), {
+            "fields": (
+                "is_active", "is_staff", "is_superuser",
+                "groups", "user_permissions",
+            ),
+        }),
+        (_("Fechas importantes"), {"fields": ("last_login", "date_joined")}),
+    )
+    add_fieldsets = (
+        (None, {
+            "classes": ("wide",),
+            "fields": (
+                "username", "first_name", "last_name", "email",
+                "telefono", "fecha_nacimiento", "password1", "password2",
+            ),
+        }),
+    )
+    list_display = ("username", "email", "first_name", "last_name", "rol", "is_staff")
+    list_filter = ("rol", "is_staff", "is_superuser", "is_active")
+    search_fields = ("username", "first_name", "last_name", "email", "rut")
+
+admin.site.register(User, MiUsuarioAdmin)
 admin.site.register(Veterinario)
 admin.site.register(Duenyo)
 admin.site.register(Mascota)

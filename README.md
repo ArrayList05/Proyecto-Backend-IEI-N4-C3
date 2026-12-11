@@ -15,17 +15,22 @@ python -m venv ambiente1
 pip install -r requirements.txt
 ```
 
-4. aplicar las migraciones
+4. copiar la plantilla de variables de entorno y completar los valores reales:
+```bash
+copy .env.example .env
+```
+
+5. aplicar las migraciones
 ```bash
 python manage.py migrate
 ```
 
-5. crear un usuario administrador
+6. crear un usuario administrador
 ```bash
 python manage.py createsuperuser
 ```
 
-6. iniciar el servidor
+7. iniciar el servidor
 ```bash
 python manage.py runserver
 ```

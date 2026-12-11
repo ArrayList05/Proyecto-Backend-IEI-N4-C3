@@ -1,9 +1,17 @@
 from django.db import models
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser, UserManager as DjangoUserManager
 
 # Create your models here.
 
+class UsuarioManager(DjangoUserManager):
+    def create_superuser(self, username, email=None, password=None, **extra_fields):
+        extra_fields.setdefault("rol", "admin")
+        return super().create_superuser(username, email, password, **extra_fields)
+
+
 class User(AbstractUser):
+    objects = UsuarioManager()
+
     ROLES = (
         ('admin', 'Admin'),
         ('veterinario', 'Veterinario'),

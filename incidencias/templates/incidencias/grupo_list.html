@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grupos y permisos | VetCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<main class="container py-5">
+    <a class="text-decoration-none" href="{% url 'bienvenida' %}">&larr; Inicio</a>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 my-4">
+        <div>
+            <h1 class="h2 mb-1">Grupos y permisos</h1>
+            <p class="text-secondary mb-0">Organiza los permisos de acceso y los usuarios de cada grupo.</p>
+        </div>
+        {% if perms.auth.add_group %}
+            <a class="btn btn-primary" href="{% url 'grupo_create' %}">Crear grupo</a>
+        {% endif %}
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Grupo</th>
+                        <th>Usuarios</th>
+                        <th>Permisos</th>
+                        {% if perms.auth.change_group or perms.auth.delete_group %}<th class="text-end">Acciones</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for grupo in grupos %}
+                    <tr>
+                        <td class="fw-semibold">{{ grupo.name }}</td>
+                        <td>{{ grupo.user_set.count }}</td>
+                        <td>{{ grupo.permissions.count }}</td>
+                        {% if perms.auth.change_group or perms.auth.delete_group %}
+                            <td class="text-end">
+                                {% if perms.auth.change_group %}
+                                    <a class="btn btn-sm btn-outline-primary" href="{% url 'grupo_update' grupo.pk %}">Editar</a>
+                                {% endif %}
+                                {% if perms.auth.delete_group %}
+                                    <a class="btn btn-sm btn-outline-danger" href="{% url 'grupo_delete' grupo.pk %}">Eliminar</a>
+                                {% endif %}
+                            </td>
+                        {% endif %}
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="py-4 text-center text-secondary">Aún no hay grupos configurados.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

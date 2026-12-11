@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import Group, Permission
 from django.forms import modelform_factory
 from .models import User, Veterinario
 
@@ -9,7 +10,7 @@ class RegistroUserForm(UserCreationForm):
         model = User
         fields = [
             "username", "first_name", "last_name", "rut", "telefono",
-            "fecha_nacimiento", "email", "rol", "biografia",
+            "fecha_nacimiento", "email", "biografia",
         ]
         labels = {
             "username": "Nombre de usuario",
@@ -109,6 +110,52 @@ class CambiarVetForm(forms.ModelForm):
                 "class": "form-check-input",
             }),
         }
+
+
+class FormularioGrupo(forms.ModelForm):
+    permissions = forms.ModelMultipleChoiceField(
+        queryset=Permission.objects.select_related("content_type").order_by(
+            "content_type__app_label",
+            "content_type__model",
+            "codename",
+        ),
+        required=False,
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
+        label="Permisos",
+    )
+    usuarios = forms.ModelMultipleChoiceField(
+        queryset=User.objects.order_by("username"),
+        required=False,
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
+        label="Usuarios del grupo",
+    )
+
+    class Meta:
+        model = Group
+        fields = ["name", "permissions"]
+        labels = {"name": "Nombre del grupo"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.fields["usuarios"].initial = self.instance.user_set.all()
+
+    def save(self, commit=True):
+        group = super().save(commit=False)
+        selected_users = self.cleaned_data["usuarios"]
+        if commit:
+            group.save()
+            self.save_m2m()
+            group.user_set.set(selected_users)
+        else:
+            save_model_m2m = self.save_m2m
+
+            def save_m2m():
+                save_model_m2m()
+                group.user_set.set(selected_users)
+
+            self.save_m2m = save_m2m
+        return group
 
 
 class CrudModelForm(forms.ModelForm):

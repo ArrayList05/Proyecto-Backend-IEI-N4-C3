@@ -14,7 +14,9 @@
             <h1 class="h2 mb-1">{{ item.label }}</h1>
             <p class="text-secondary mb-0">Administra los registros de {{ item.label|lower }}.</p>
         </div>
-        <a class="btn btn-primary" href="{% url 'crud_crear' module_slug item_slug %}">Nuevo registro</a>
+        {% if can_add %}
+            <a class="btn btn-primary" href="{% url 'crud_crear' module_slug item_slug %}">Nuevo registro</a>
+        {% endif %}
     </div>
 
     <div class="card shadow-sm">
@@ -23,17 +25,23 @@
                 <thead class="table-light">
                     <tr>
                         {% for columna in columnas %}<th>{{ columna }}</th>{% endfor %}
-                        <th class="text-end">Acciones</th>
+                        {% if can_change or can_delete %}<th class="text-end">Acciones</th>{% endif %}
                     </tr>
                 </thead>
                 <tbody>
                     {% for fila in filas %}
                     <tr>
                         {% for valor in fila.values %}<td>{{ valor|default:"—" }}</td>{% endfor %}
-                        <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-primary" href="{% url 'crud_editar' module_slug item_slug fila.object.pk %}">Editar</a>
-                            <a class="btn btn-sm btn-outline-danger" href="{% url 'crud_eliminar' module_slug item_slug fila.object.pk %}">Eliminar</a>
-                        </td>
+                        {% if can_change or can_delete %}
+                            <td class="text-end text-nowrap">
+                                {% if can_change %}
+                                    <a class="btn btn-sm btn-outline-primary" href="{% url 'crud_editar' module_slug item_slug fila.object.pk %}">Editar</a>
+                                {% endif %}
+                                {% if can_delete %}
+                                    <a class="btn btn-sm btn-outline-danger" href="{% url 'crud_eliminar' module_slug item_slug fila.object.pk %}">Eliminar</a>
+                                {% endif %}
+                            </td>
+                        {% endif %}
                     </tr>
                     {% empty %}
                     <tr>

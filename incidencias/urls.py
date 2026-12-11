@@ -22,6 +22,10 @@ router.register(r'hospitalizaciones', views.HospitalizacionViewSet)
 router.register(r'urgencias', views.UrgenciaViewSet)
 
 urlpatterns = [
+    path('grupos/', views.GrupoListView.as_view(), name='grupo_list'),
+    path('grupos/crear/', views.GrupoCreateView.as_view(), name='grupo_create'),
+    path('grupos/<int:pk>/editar/', views.GrupoUpdateView.as_view(), name='grupo_update'),
+    path('grupos/<int:pk>/eliminar/', views.GrupoDeleteView.as_view(), name='grupo_delete'),
     path('gestion/<slug:grupo>/', views.CrudModuleView.as_view(), name='gestion_modulo'),
     path('gestion/<slug:grupo>/<slug:modelo>/', views.CrudListView.as_view(), name='crud_lista'),
     path('gestion/<slug:grupo>/<slug:modelo>/crear/', views.CrudCreateView.as_view(), name='crud_crear'),

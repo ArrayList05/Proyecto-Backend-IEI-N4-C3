@@ -8,11 +8,35 @@ de pacientes, dueños y atenciones medicas veterinarias.
 ```bash
 python -m venv ambiente1
 .\ambiente1\Scripts\activate
+```
 
 3. instalar dependencias
-
+```bash
 pip install -r requirements.txt
+```
 
-4. iniciar el servidor
+4. aplicar las migraciones
+```bash
+python manage.py migrate
+```
 
+5. crear un usuario administrador
+```bash
+python manage.py createsuperuser
+```
+
+6. iniciar el servidor
+```bash
 python manage.py runserver
+```
+
+## Documentación de la API
+Con el servidor en ejecución, consulta la documentación en:
+
+- Swagger UI: `http://127.0.0.1:8000/swagger/`
+- ReDoc: `http://127.0.0.1:8000/redoc/`
+- Esquema JSON: `http://127.0.0.1:8000/api/schema.json/`
+- Esquema YAML: `http://127.0.0.1:8000/api/schema.yaml/`
+
+También están disponibles las interfaces bajo `/api/docs/` y `/api/redoc/`.
+La documentación es pública; los endpoints mantienen sus propios permisos de acceso.

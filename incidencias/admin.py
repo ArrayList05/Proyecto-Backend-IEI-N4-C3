@@ -1,6 +1,8 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.models import Group
 from django.utils.translation import gettext_lazy as _
+from .forms import FormularioGrupo
 from .models import User, Veterinario, Duenyo, Mascota, Incidencia, Historial, Tratamiento, Vacuna, Cita, Pago, Receta, Examen, Diagnostico, HistoriaClinica, Consulta, Cirugia, Hospitalizacion, Urgencia
 
 # Register your models here.
@@ -26,7 +28,8 @@ class MiUsuarioAdmin(UserAdmin):
             "classes": ("wide",),
             "fields": (
                 "username", "first_name", "last_name", "email",
-                "telefono", "fecha_nacimiento", "password1", "password2",
+                "telefono", "rut", "fecha_nacimiento", "rol", "biografia",
+                "password1", "password2",
             ),
         }),
     )
@@ -35,6 +38,16 @@ class MiUsuarioAdmin(UserAdmin):
     search_fields = ("username", "first_name", "last_name", "email", "rut")
 
 admin.site.register(User, MiUsuarioAdmin)
+
+
+class GrupoAdmin(admin.ModelAdmin):
+    form = FormularioGrupo
+    list_display = ("name",)
+    search_fields = ("name",)
+
+
+admin.site.unregister(Group)
+admin.site.register(Group, GrupoAdmin)
 admin.site.register(Veterinario)
 admin.site.register(Duenyo)
 admin.site.register(Mascota)

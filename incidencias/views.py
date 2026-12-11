@@ -1,14 +1,15 @@
 from django.http import Http404
 from django.shortcuts import redirect, render
-from django.contrib.auth import login, logout as django_logout
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.models import Group
 from django.contrib import messages
 from rest_framework.authentication import SessionAuthentication
 from rest_framework import viewsets
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import DjangoModelPermissions
 from django.urls import reverse, reverse_lazy
-from .forms import CambiarVetForm, RegistroUserForm, VeterinarioForm, build_crud_form
+from .forms import CambiarVetForm, FormularioGrupo, RegistroUserForm, VeterinarioForm, build_crud_form
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView, TemplateView
 
 from .models import Veterinario, Duenyo, Mascota, Incidencia, Historial, Tratamiento, Vacuna, Cita, Pago, Receta, Examen, Diagnostico, HistoriaClinica, Consulta, Cirugia, Hospitalizacion, Urgencia
@@ -90,9 +91,26 @@ def get_crud_item(module_slug, item_slug):
     raise Http404("Módulo no encontrado.")
 
 
+class VetCareModelPermissions(DjangoModelPermissions):
+    perms_map = {
+        **DjangoModelPermissions.perms_map,
+        "GET": ["%(app_label)s.view_%(model_name)s"],
+        "HEAD": ["%(app_label)s.view_%(model_name)s"],
+        "OPTIONS": [],
+    }
+
+
 class BaseViewSet(viewsets.ModelViewSet):
     authentication_classes = [SessionAuthentication]
-    permission_classes = [IsAuthenticated]
+    permission_classes = [VetCareModelPermissions]
+
+
+class ModelPermissionRequiredMixin(LoginRequiredMixin, PermissionRequiredMixin):
+    permission_action = "view"
+
+    def get_permission_required(self):
+        opts = self.model._meta
+        return (f"{opts.app_label}.{self.permission_action}_{opts.model_name}",)
 
 class VeterinarioViewSet(BaseViewSet):
     queryset = Veterinario.objects.all()
@@ -162,30 +180,42 @@ class UrgenciaViewSet(BaseViewSet):
     queryset = Urgencia.objects.all()
     serializer_class = UrgenciaSerializer
 
-class VeterinarioListView(LoginRequiredMixin, ListView):
+class VeterinarioListView(ModelPermissionRequiredMixin, ListView):
     model = Veterinario
+    permission_action = "view"
     template_name = 'incidencias/veterinario_list.html'
     context_object_name = 'veterinarios'
 
-class VeterinarioCreateView(LoginRequiredMixin, CreateView):
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["can_add"] = self.request.user.has_perm("incidencias.add_veterinario")
+        context["can_change"] = self.request.user.has_perm("incidencias.change_veterinario")
+        context["can_delete"] = self.request.user.has_perm("incidencias.delete_veterinario")
+        return context
+
+class VeterinarioCreateView(ModelPermissionRequiredMixin, CreateView):
     model = Veterinario
+    permission_action = "add"
     form_class = VeterinarioForm
     template_name = 'incidencias/veterinario_form.html'
     success_url = reverse_lazy('veterinario_list')
 
-class VeterinarioUpdateView(LoginRequiredMixin, UpdateView):
+class VeterinarioUpdateView(ModelPermissionRequiredMixin, UpdateView):
     model = Veterinario
+    permission_action = "change"
     form_class = VeterinarioForm
     template_name = 'incidencias/veterinario_form.html'
     success_url = reverse_lazy('veterinario_list')
 
-class VeterinarioDeleteView(LoginRequiredMixin, DeleteView):
+class VeterinarioDeleteView(ModelPermissionRequiredMixin, DeleteView):
     model = Veterinario
+    permission_action = "delete"
     template_name = 'incidencias/veterinario_confirm_delete.html'
     success_url = reverse_lazy('veterinario_list')
 
-class VeterinarioEstadoView(LoginRequiredMixin, UpdateView):
+class VeterinarioEstadoView(ModelPermissionRequiredMixin, UpdateView):
     model = Veterinario
+    permission_action = "change"
     form_class = CambiarVetForm
     template_name = 'incidencias/veterinario_estado.html'
     success_url = reverse_lazy('veterinario_list')
@@ -194,10 +224,39 @@ class VeterinarioEstadoView(LoginRequiredMixin, UpdateView):
         form.save()
         return redirect('veterinario_list')
 
-class VeterinarioDetailView(LoginRequiredMixin, DetailView):
+class VeterinarioDetailView(ModelPermissionRequiredMixin, DetailView):
     model = Veterinario
+    permission_action = "view"
     template_name = 'incidencias/veterinario_detail.html'
     context_object_name = 'veterinario'
+
+class GrupoBaseMixin(LoginRequiredMixin, PermissionRequiredMixin):
+    model = Group
+
+class GrupoListView(GrupoBaseMixin, ListView):
+    permission_required = "auth.view_group"
+    template_name = "incidencias/grupo_list.html"
+    context_object_name = "grupos"
+
+    def get_queryset(self):
+        return Group.objects.prefetch_related("user_set", "permissions").order_by("name")
+
+class GrupoCreateView(GrupoBaseMixin, CreateView):
+    permission_required = "auth.add_group"
+    form_class = FormularioGrupo
+    template_name = "incidencias/grupo_form.html"
+    success_url = reverse_lazy("grupo_list")
+
+class GrupoUpdateView(GrupoBaseMixin, UpdateView):
+    permission_required = "auth.change_group"
+    form_class = FormularioGrupo
+    template_name = "incidencias/grupo_form.html"
+    success_url = reverse_lazy("grupo_list")
+
+class GrupoDeleteView(GrupoBaseMixin, DeleteView):
+    permission_required = "auth.delete_group"
+    template_name = "incidencias/grupo_confirm_delete.html"
+    success_url = reverse_lazy("grupo_list")
 
 class CrudModuleView(LoginRequiredMixin, TemplateView):
     template_name = "incidencias/crud_module.html"
@@ -221,10 +280,13 @@ class CrudModuleView(LoginRequiredMixin, TemplateView):
                 ),
             }
             for item in self.module["items"]
+            if self.request.user.has_perm(
+                f"incidencias.view_{item['model']._meta.model_name}"
+            )
         ]
         return context
 
-class CrudContextMixin(LoginRequiredMixin):
+class CrudContextMixin(ModelPermissionRequiredMixin):
     def dispatch(self, request, *args, **kwargs):
         self.module, self.item = get_crud_item(kwargs["grupo"], kwargs["modelo"])
         self.model = self.item["model"]
@@ -242,6 +304,15 @@ class CrudContextMixin(LoginRequiredMixin):
             "list_url": reverse(
                 "crud_lista",
                 kwargs={"grupo": self.module_slug, "modelo": self.item_slug},
+            ),
+            "can_add": self.request.user.has_perm(
+                f"incidencias.add_{self.model._meta.model_name}"
+            ),
+            "can_change": self.request.user.has_perm(
+                f"incidencias.change_{self.model._meta.model_name}"
+            ),
+            "can_delete": self.request.user.has_perm(
+                f"incidencias.delete_{self.model._meta.model_name}"
             ),
         })
         context["missing_relationships"] = []
@@ -267,6 +338,7 @@ class CrudContextMixin(LoginRequiredMixin):
 class CrudListView(CrudContextMixin, ListView):
     template_name = "incidencias/crud_list.html"
     context_object_name = "filas"
+    permission_action = "view"
 
     def get_queryset(self):
         return self.model.objects.all().order_by("-pk")
@@ -300,13 +372,14 @@ class CrudFormMixin(CrudContextMixin):
         )
 
 class CrudCreateView(CrudFormMixin, CreateView):
-    pass
+    permission_action = "add"
 
 class CrudUpdateView(CrudFormMixin, UpdateView):
-    pass
+    permission_action = "change"
 
 class CrudDeleteView(CrudContextMixin, DeleteView):
     template_name = "incidencias/crud_confirm_delete.html"
+    permission_action = "delete"
 
     def get_success_url(self):
         return reverse(
@@ -327,10 +400,6 @@ def vista_protegida(request):
     if not request.user.is_authenticated:
         return redirect("login")
     return render(request, "vista_protegida.html")
-
-def logout_view(request):
-    django_logout(request)
-    return redirect("login")
 
 def registro(request):
     if request.method == "POST":

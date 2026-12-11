@@ -11,7 +11,9 @@
     {% csrf_token %}
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0">Veterinarios</h1>
-        <a class="btn btn-primary" href="{% url 'veterinario_create' %}">Nuevo veterinario</a>
+        {% if can_add %}
+            <a class="btn btn-primary" href="{% url 'veterinario_create' %}">Nuevo veterinario</a>
+        {% endif %}
     </div>
 
     <div class="card shadow-sm">
@@ -43,14 +45,18 @@
                         </td>
                         <td class="text-end">
                             <a class="btn btn-sm btn-outline-info" href="{% url 'veterinario_detail' veterinario.pk %}">Ver</a>
-                            <a class="btn btn-sm btn-outline-primary" href="{% url 'veterinario_update' veterinario.pk %}">Editar</a>
-                            <button type="button"
-                                    class="btn btn-sm btn-outline-warning cambiar-estado"
-                                    data-url="{% url 'veterinario_estado' veterinario.pk %}"
-                                    data-current="{% if veterinario.habilitado %}true{% else %}false{% endif %}">
-                                {% if veterinario.habilitado %}Deshabilitar{% else %}Habilitar{% endif %}
-                            </button>
-                            <a class="btn btn-sm btn-outline-danger" href="{% url 'veterinario_delete' veterinario.pk %}">Eliminar</a>
+                            {% if can_change %}
+                                <a class="btn btn-sm btn-outline-primary" href="{% url 'veterinario_update' veterinario.pk %}">Editar</a>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-warning cambiar-estado"
+                                        data-url="{% url 'veterinario_estado' veterinario.pk %}"
+                                        data-current="{% if veterinario.habilitado %}true{% else %}false{% endif %}">
+                                    {% if veterinario.habilitado %}Deshabilitar{% else %}Habilitar{% endif %}
+                                </button>
+                            {% endif %}
+                            {% if can_delete %}
+                                <a class="btn btn-sm btn-outline-danger" href="{% url 'veterinario_delete' veterinario.pk %}">Eliminar</a>
+                            {% endif %}
                         </td>
                     </tr>
                     {% empty %}

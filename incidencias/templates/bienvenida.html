@@ -112,13 +112,12 @@
 <body>
 
     <div class="container">
-        {% if mensaje_bienvenida %}
-            <p style="padding: 10px; border-radius: 6px; background: #d4edda; color: #155724; margin-bottom: 20px;">{{ mensaje_bienvenida }}</p>
-        {% endif %}
         {% if messages %}
             {% for message in messages %}
                 <p style="padding: 10px; border-radius: 6px; background: #d4edda; color: #155724; margin-bottom: 20px;">{{ message }}</p>
             {% endfor %}
+        {% elif mensaje_bienvenida %}
+            <p style="padding: 10px; border-radius: 6px; background: #d4edda; color: #155724; margin-bottom: 20px;">{{ mensaje_bienvenida }}</p>
         {% endif %}
         <div class="header">
             <span class="badge">● Sistema Activo</span>
@@ -156,6 +155,14 @@
                 <div class="card-title">Operaciones</div>
                 <div class="card-desc">Organiza citas, pagos y procedimientos veterinarios.</div>
             </a>
+
+            {% if perms.auth.view_group %}
+                <a href="{% url 'grupo_list' %}" class="card">
+                    <div class="card-icon">🔐</div>
+                    <div class="card-title">Grupos y permisos</div>
+                    <div class="card-desc">Administra los grupos de acceso y sus integrantes.</div>
+                </a>
+            {% endif %}
 
             <a href="#" class="card">
                 <div class="card-icon">📊</div>

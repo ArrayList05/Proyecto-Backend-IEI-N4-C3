@@ -44,6 +44,12 @@
             margin-bottom: 30px;
         }
 
+        .header .welcome-message {
+            color: #1abc9c;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
         .badge {
             display: inline-block;
             background-color: #e8f8f5;
@@ -122,6 +128,7 @@
         <div class="header">
             <span class="badge">● Sistema Activo</span>
             <h1>Módulo de Gestión Veterinaria</h1>
+            <p class="welcome-message">¡Te damos la bienvenida, {{ user.get_full_name|default:user.username }}!</p>
             <p>Selecciona un módulo del sistema para acceder a las opciones de administración.</p>
         </div>
 

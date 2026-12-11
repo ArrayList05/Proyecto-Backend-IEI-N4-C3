@@ -47,6 +47,25 @@ class RolePermissionTests(TestCase):
         self.assertEqual(admin.rol, "admin")
         self.assertTrue(admin.groups.filter(name="Administradores").exists())
 
+    def test_home_greets_authenticated_user_by_full_name(self):
+        user = self.create_role_user("welcome-user", "veterinario")
+        user.first_name = "María"
+        user.last_name = "Pérez"
+        user.save(update_fields=["first_name", "last_name"])
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("bienvenida"))
+
+        self.assertContains(response, "¡Te damos la bienvenida, María Pérez!")
+
+    def test_home_greets_user_by_username_when_name_is_blank(self):
+        user = self.create_role_user("welcome-user", "veterinario")
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("bienvenida"))
+
+        self.assertContains(response, "¡Te damos la bienvenida, welcome-user!")
+
     def test_veterinarian_cannot_change_appointments_or_users(self):
         veterinarian = self.create_role_user("vet-web", "veterinario")
         self.client.force_login(veterinarian)
